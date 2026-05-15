@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Rukiye Hocama Özel</title>
+    <!-- Premium Yazı Fontu -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #05070a;
+            --accent-purple: #6a0dad;
+            --daisy-white: rgba(255, 255, 255, 0.9);
+            --daisy-yellow: #ffcc00;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-color);
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Derinlik katan arka plan ışığı */
+        .background-glow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #140824 0%, #05070a 100%);
+            z-index: -1;
+        }
+
+        /* Cam (Glassmorphism) Tasarımlı Kart ve Açılış Animasyonu */
+        #main-container {
+            position: relative;
+            width: 90%;
+            height: 85%;
+            max-width: 450px;
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6), inset 0 1px 1px rgba(255,255,255,0.1);
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: premiumEntrance 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes premiumEntrance {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header-text {
+            padding: 35px 20px 15px 20px;
+            text-align: center;
+            color: white;
+            z-index: 2;
+        }
+
+        .header-text h1 {
+            font-size: 1.35rem;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .header-text span {
+            color: var(--daisy-yellow);
+            font-weight: 600;
+            text-shadow: 0 0 15px rgba(255, 204, 0, 0.4);
+        }
+
+        #canvas-wrapper {
+            flex-grow: 1;
+            position: relative;
+            width: 100%;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* İmza Kısmı */
+        .footer-tag {
+            position: absolute;
+            bottom: 15px;
+            font-size: 0.7rem;
+            font-weight: 400;
+            color: rgba(255,255,255,0.3);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="background-glow"></div>
+
+    <div id="main-container">
+        <div class="header-text">
+            <h1>Sizi çok seviyorum <span>Rukiye Hocam</span>,<br>bu papatyalar size...</h1>
+        </div>
+        <div id="canvas-wrapper">
+            <canvas id="flowerCanvas"></canvas>
+        </div>
+    </div>
+
+    <div class="footer-tag">EMİRO TARAFINDAN YAPILMIŞTIR</div>
+
+    <script>
+        const canvas = document.getElementById('flowerCanvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvas-wrapper');
+
+        let w, h;
+        let particles = [];
+        let frame = 0;
+        let mouseX = 0;
+        let targetDrift = 0;
+        let currentDrift = 0;
+
+        function init() {
+            resize();
+            createParticles();
+            setupInteraction();
+            animate();
+        }
+
+        function resize() {
+            w = canvas.width = wrapper.clientWidth;
+            h = canvas.height = wrapper.clientHeight;
+        }
+
+        function createParticles() {
+            particles = [];
+            for (let i = 0; i < 40; i++) {
+                particles.push({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    size: Math.random() * 2 + 0.8,
+                    speedX: Math.random() * 0.4 - 0.2,
+                    speedY: Math.random() * 0.5 - 0.25,
+                    opacity: Math.random() * 0.6 + 0.2
+                });
+            }
+        }
+
+        // İnteraktivite: Fare ve Dokunma Hareketi Takibi
+        function setupInteraction() {
+            const handleMove = (x) => {
+                mouseX = (x - window.innerWidth / 2) / (window.innerWidth / 2);
+            };
+
+            window.addEventListener('mousemove', (e) => handleMove(e.clientX));
+            window.addEventListener('touchmove', (e) => handleMove(e.touches[0].clientX));
+            window.addEventListener('mouseleave', () => mouseX = 0);
+            window.addEventListener('touchend', () => mouseX = 0);
+        }
+
+        // Gelişmiş Papatya Çizim Fonksiyonu (Glow Efektli)
+        function drawDaisy(x, y, scale, angleOffset) {
+            const petalCount = 13; 
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angleOffset);
+            
+            // Yapraklara Profesyonel Parlama (Glow) Efekti
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = "rgba(255, 255, 255, 0.2)";
+
+            // Beyaz Yapraklar
+            ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+            for (let i = 0; i < petalCount; i++) {
+                ctx.rotate((Math.PI * 2) / petalCount);
+                ctx.beginPath();
+                ctx.ellipse(0, -14 * scale, 4.5 * scale, 15 * scale, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Orta Göbek Parıltısı
+            ctx.shadowBlur = 20;
+            ctx.shadowColor = "rgba(255, 204, 0, 0.7)";
+
+            // Orta Kısım (3 Ton Gradient Geçişli)
+            ctx.beginPath();
+            ctx.arc(0, 0, 6.5 * scale, 0, Math.PI * 2);
+            const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, 6.5 * scale);
+            grad.addColorStop(0, "#fff59d");
+            grad.addColorStop(0.3, "#ffeb3b");
+            grad.addColorStop(1, "#fbc02d");
+            ctx.fillStyle = grad;
+            ctx.fill();
+            
+            ctx.restore();
+        }
+
+        // Sap Çizimi
+        function drawStem(startX, startY, controlX, controlY, endX, endY) {
+            ctx.beginPath();
+            ctx.moveTo(startX, startY);
+            ctx.quadraticCurveTo(controlX, controlY, endX, endY);
+            ctx.strokeStyle = "rgba(56, 142, 60, 0.35)";
+            ctx.lineWidth = 3.5;
+            ctx.lineCap = "round";
+            ctx.stroke();
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, w, h);
+            frame++;
+
+            // Parçacıkları Derinlik Filtresi (Bokeh) ile Çiz
+            particles.forEach(p => {
+                p.x += p.speedX;
+                p.y += p.speedY;
+                if (p.x < 0 || p.x > w) p.speedX *= -1;
+                if (p.y < 0 || p.y > h) p.speedY *= -1;
+
+                ctx.save();
+                if(p.size < 1.5) ctx.filter = 'blur(1px)'; 
+                
+                ctx.fillStyle = `rgba(255, 224, 130, ${p.opacity})`;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            const centerX = w / 2;
+            const bottomY = h + 10; 
+            
+            // Yumuşak Yay Geçişi Tekniği (Lerp) ile Sallanma Kontrolü
+            targetDrift = (Math.sin(frame * 0.02) * 12) + (mouseX * 45);
+            currentDrift += (targetDrift - currentDrift) * 0.08; 
+
+            // 1. Sol Papatya
+            drawStem(centerX, bottomY, centerX - 50, h * 0.75, centerX - 80 + currentDrift * 0.9, h * 0.52);
+            drawDaisy(centerX - 80 + currentDrift * 0.9, h * 0.52, 1.1, currentDrift * 0.04);
+
+            // 2. Sağ Papatya
+            drawStem(centerX, bottomY, centerX + 50, h * 0.8, centerX + 85 + currentDrift * 0.8, h * 0.58);
+            drawDaisy(centerX + 85 + currentDrift * 0.8, h * 0.58, 0.95, currentDrift * -0.03);
+
+            // 3. Orta Papatya (En Önde ve En Büyük Olan)
+            drawStem(centerX, bottomY, centerX, h * 0.65, centerX + currentDrift, h * 0.36);
+            drawDaisy(centerX + currentDrift, h * 0.36, 1.4, currentDrift * 0.02);
+
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', () => {
+            resize();
+            createParticles();
+        });
+        
+        init();
+    </script>
+</body>
+</html>
